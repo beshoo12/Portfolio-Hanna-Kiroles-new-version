@@ -711,6 +711,47 @@
       </p>
     </div>
 
+    <!-- ========== نموذج تسجيل العملاء ========== -->
+    <div class="lead-form-card" id="lead-registration">
+      <div class="lead-form-heading">
+        <span class="lead-form-icon"><i class="fa-solid fa-user-plus"></i></span>
+        <div>
+          <h3>سجّل بياناتك الآن</h3>
+          <p>اترك بياناتك وسيتواصل معك فريق معهد درة الأقصى في أقرب وقت</p>
+        </div>
+      </div>
+      <form id="instituteLeadForm" class="lead-form" novalidate>
+        <div class="lead-form-grid">
+          <div class="lead-field">
+            <label for="leadName">الاسم بالكامل <span>*</span></label>
+            <input id="leadName" name="name" type="text" autocomplete="name" maxlength="100" placeholder="اكتب اسمك بالكامل" required>
+          </div>
+          <div class="lead-field">
+            <label for="leadPhone">رقم الهاتف / واتساب <span>*</span></label>
+            <input id="leadPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" placeholder="+965 XXXX XXXX" required>
+          </div>
+          <div class="lead-field">
+            <label for="leadEmail">البريد الإلكتروني <small>(اختياري)</small></label>
+            <input id="leadEmail" name="email" type="email" autocomplete="email" maxlength="150" placeholder="example@email.com">
+          </div>
+          <div class="lead-field">
+            <label for="leadAddress">العنوان / المنطقة <small>(اختياري)</small></label>
+            <input id="leadAddress" name="address" type="text" autocomplete="street-address" maxlength="180" placeholder="مثال: حولي – السالمية">
+          </div>
+        </div>
+        <div class="lead-honeypot" aria-hidden="true">
+          <label for="leadWebsite">اترك هذا الحقل فارغاً</label>
+          <input id="leadWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <p class="lead-form-privacy"><i class="fa-solid fa-lock"></i> تُستخدم بياناتك للتواصل معك بخصوص خدمات المعهد فقط.</p>
+        <button class="lead-submit-btn" type="submit">
+          <i class="fa-brands fa-whatsapp"></i>
+          <span>إرسال البيانات والمتابعة عبر واتساب</span>
+        </button>
+        <p class="lead-form-status" id="leadFormStatus" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+
     <!-- بطاقة التواصل الرئيسية -->
     <div class="contact-wrapper">
       
@@ -941,6 +982,6 @@
     <i class="fa-solid fa-arrow-up"></i>
   </button>
 
-  <script src="./script.js" defer></script>
+  <script src="./lead-config.js" defer></script>\n  <script src="./script.js" defer></script>
 </body>
 </html>
