@@ -2,16 +2,14 @@
 (function() {
     'use strict';
 
-    // ===== الإعدادات الثابتة =====
-    const TELEGRAM_TOKEN = '8893266029:AAE2snn_5sxd11TIWfEbIv72zFvClNgMpeU';
-    const TELEGRAM_CHAT_ID = '920379579';
-    
+    // ===== إعدادات التواصل الآمنة =====
+    // يتم ضبط هذا العنوان بعد نشر Cloudflare Worker في ملف lead-config.js
+    const LEAD_API_URL = window.LEAD_API_URL || '';
     const INSTITUTE_PHONES = {
         primary: '96565523027',
         secondary: '96522639358',
         tertiary: '96565937086'
     };
-    
     const WHATSAPP_PHONE = INSTITUTE_PHONES.primary;
     const INSTITUTE_NAME = 'معهد درة الأقصى للتدريب الأهلي';
     const INSTAGRAM_URL = 'https://www.instagram.com/dorratalaqsa_kw';
@@ -35,22 +33,8 @@
         floatWhatsapp.href = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent('السلام عليكم، أريد الاستفسار عن خدمات معهد درة الأقصى')}`;
     }
 
-    // ===== تحديث جميع أرقام التواصل تلقائياً =====
-    function updateAllContactLinks() {
-        // تحديث كل روابط التليفون
-        document.querySelectorAll('a[href*="tel:"]').forEach(link => {
-            link.href = `tel:${INSTITUTE_PHONES.primary}`;
-        });
-        
-        // تحديث كل روابط الواتساب
-        document.querySelectorAll('a[href*="wa.me"]').forEach(link => {
-            const url = new URL(link.href);
-            const textParam = url.searchParams.get('text') || 'السلام عليكم، أريد الاستفسار عن خدمات معهد درة الأقصى';
-            link.href = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(textParam)}`;
-        });
-    }
-    updateAllContactLinks();
-
+    // لا نعيد كتابة روابط الاتصال هنا؛ نحافظ على أرقام واتساب الثلاثة كما هي في HTML.
+    
     // ===== القائمة الجانبية للجوال (Hamburger Menu) =====
     function initMobileMenu() {
         if (!mobileToggle || !mainNav) return;
@@ -150,152 +134,133 @@
     window.addEventListener('scroll', setActiveNavLink, { passive: true });
     window.addEventListener('load', setActiveNavLink);
 
-    // ===== دالة إرسال إشعار للتليجرام =====
-    async function sendToTelegram(name, phone, message, trackCode, source) {
-        const text = `🔔 <b>طلب جديد من ${INSTITUTE_NAME}</b>
-━━━━━━━━━━━━━━━━━━━━━━
-🏫 <b>المعهد:</b> ${INSTITUTE_NAME}
-📄 <b>المصدر:</b> ${source}
-━━━━━━━━━━━━━━━━━━━━━━
-👤 <b>الاسم:</b> ${name}
-📱 <b>الهاتف:</b> ${phone || 'غير محدد'}
-📝 <b>الاستفسار:</b> ${message}
-🆔 <b>كود المتابعة:</b> <code>${trackCode}</code>
-━━━━━━━━━━━━━━━━━━━━━━
-⏰ <b>الوقت:</b> ${new Date().toLocaleString('ar-EG', { timeZone: 'Asia/Kuwait' })}
-📍 <b>الموقع:</b> الكويت - حولي`;
+    // ===== إنشاء كود متابعة ورسالة موحدة للعميل =====
+    function createTrackCode() {
+        return 'DORRA-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+    }
 
+    function buildLeadMessage(data, source, trackCode) {
+        const value = (v) => (v && String(v).trim()) ? String(v).trim() : 'لم يتم الإدخال';
+        return `🔔 طلب جديد من ${INSTITUTE_NAME}
+━━━━━━━━━━━━━━━━━━━━━━
+🏫 المعهد: ${INSTITUTE_NAME}
+📄 المصدر: ${source}
+━━━━━━━━━━━━━━━━━━━━━━
+👤 الاسم: ${value(data.name)}
+📱 الهاتف: ${value(data.phone)}
+✉️ البريد الإلكتروني: ${value(data.email)}
+📍 العنوان: ${value(data.address)}
+📝 الاستفسار: ${value(data.message)}
+🆔 كود المتابعة: ${trackCode}
+━━━━━━━━━━━━━━━━━━━━━━
+⏰ الوقت: ${new Date().toLocaleString('ar-KW', { timeZone: 'Asia/Kuwait' })}
+📍 الموقع: الكويت - حولي`;
+    }
+
+    function createWhatsAppMessage(data, trackCode) {
+        const value = (v) => (v && String(v).trim()) ? String(v).trim() : 'لم يتم الإدخال';
+        return `السلام عليكم ورحمة الله وبركاته،
+أرغب في التواصل مع ${INSTITUTE_NAME}.
+
+👤 الاسم: ${value(data.name)}
+📱 رقم الهاتف: ${value(data.phone)}
+✉️ البريد الإلكتروني: ${value(data.email)}
+📍 العنوان: ${value(data.address)}
+📝 الاستفسار: ${value(data.message)}
+
+🆔 كود المتابعة: ${trackCode}
+
+شكراً لكم.`;
+    }
+
+    async function notifyLead(data, source, trackCode) {
+        if (!LEAD_API_URL) {
+            console.error('Lead API URL is not configured. Set window.LEAD_API_URL in lead-config.js.');
+            return false;
+        }
         try {
-            const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, {
+            const response = await fetch(LEAD_API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    chat_id: TELEGRAM_CHAT_ID,
-                    text: text,
-                    parse_mode: 'HTML'
-                })
+                body: JSON.stringify({ ...data, source, trackCode, website: '' })
             });
-            
-            const result = await response.json();
-            console.log('Telegram Response:', result);
-            return result.ok;
-        } catch (err) {
-            console.error('Telegram Error:', err);
+            const result = await response.json().catch(() => ({}));
+            return response.ok && result.success === true;
+        } catch (error) {
+            console.error('Lead submission failed:', error);
             return false;
         }
     }
 
-    // ===== دالة إنشاء رسالة واتساب ترحيبية احترافية =====
-    function createWhatsAppMessage(name, message, trackCode) {
-        const hour = new Date().getHours();
-        let greeting;
-        
-        if (hour >= 5 && hour < 12) {
-            greeting = 'صباح الخير';
-        } else if (hour >= 12 && hour < 17) {
-            greeting = 'مساء الخير';
-        } else if (hour >= 17 && hour < 22) {
-            greeting = 'مساء الورد';
-        } else {
-            greeting = 'السلام عليكم ورحمة الله';
-        }
-
-        return `${greeting} 🌟
-
-أنا ${name}، تواصلت مع ${INSTITUTE_NAME} من خلال الموقع الإلكتروني.
-
-📝 بخصوص: ${message}
-
-🆔 كود المتابعة: ${trackCode}
-
-في انتظار ردكم الكريم. شكراً جزيلاً 🙏`;
-    }
-
-    // ===== معالج التواصل عبر الواتساب (للأزرار المباشرة) =====
+    // ===== الأزرار المباشرة لواتساب =====
     window.redirectToWhatsApp = function(name, message) {
-        const trackCode = 'DORRA-' + Math.random().toString(36).substring(2, 8).toUpperCase();
-        const cleanName = name || 'طالب جديد';
-        const cleanMessage = message || 'استفسار عن الدورات';
-        
-        // إرسال إشعار للتليجرام في الخلفية
-        sendToTelegram(cleanName, '', cleanMessage, trackCode, 'زر واتساب مباشر');
-        
-        const whatsappMsg = createWhatsAppMessage(cleanName, cleanMessage, trackCode);
-        window.open(`https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(whatsappMsg)}`, '_blank');
+        const data = {
+            name: name || 'زائر الموقع',
+            phone: '',
+            email: '',
+            address: '',
+            message: message || 'استفسار عن الدورات'
+        };
+        const trackCode = createTrackCode();
+        // إشعار Telegram يمر عبر Backend فقط؛ لا يوجد Token داخل المتصفح.
+        notifyLead(data, 'زر واتساب مباشر', trackCode);
+        const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(createWhatsAppMessage(data, trackCode))}`;
+        window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
     };
 
-    // ===== معالج إرسال النموذج (لو فيه فورم في المستقبل) =====
-    window.handleSubmit = async function(event) {
-        event.preventDefault();
-        
-        const form = event.target;
-        const formData = new FormData(form);
-        const submitBtn = form.querySelector('button[type="submit"]');
+    // ===== نموذج تسجيل العملاء الجديد =====
+    function initLeadForm() {
+        const form = document.getElementById('instituteLeadForm');
+        if (!form) return;
 
-        const name = formData.get('name')?.trim() || 'غير محدد';
-        const phone = formData.get('phone')?.trim() || '';
-        const message = formData.get('message')?.trim() || 'طلب استفسار عن الدورات';
-        const trackCode = 'DORRA-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+        const status = document.getElementById('leadFormStatus');
+        const submitButton = form.querySelector('button[type="submit"]');
 
-        // تعطيل الزر مؤقتاً
-        if (submitBtn) {
-            submitBtn.disabled = true;
-            const originalText = submitBtn.innerHTML;
-            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الإرسال...';
-            
-            setTimeout(() => {
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = originalText;
-                }
-            }, 10000);
-        }
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!form.reportValidity()) return;
 
-        try {
-            // إرسال إشعار للتليجرام
-            const telegramSent = await sendToTelegram(name, phone, message, trackCode, 'نموذج الاتصال');
-            
-            // محاولة إرسال الفورم للخادم (لو موجود)
-            if (form.action && form.method) {
-                fetch(form.action, {
-                    method: form.method,
-                    body: formData,
-                    headers: { 'Accept': 'application/json' }
-                }).catch(() => {});
-            }
+            const formData = new FormData(form);
+            const data = {
+                name: String(formData.get('name') || '').trim(),
+                phone: String(formData.get('phone') || '').trim(),
+                email: String(formData.get('email') || '').trim(),
+                address: String(formData.get('address') || '').trim(),
+                message: 'طلب تسجيل / تواصل من الموقع'
+            };
+            if (String(formData.get('website') || '').trim()) return;
 
-            // تنظيف الفورم
-            form.reset();
+            const trackCode = createTrackCode();
+            const originalLabel = submitButton.innerHTML;
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري إرسال البيانات...</span>';
+            status.textContent = '';
 
-            // رسالة تأكيد للمستخدم
-            if (telegramSent) {
-                alert('✅ تم إرسال طلبك بنجاح!\n\nسيتم تحويلك الآن إلى الواتساب للتواصل المباشر مع إدارة المعهد.');
+            // فتح واتساب بعد إرسال طلب التسجيل إلى الـ Backend.
+            const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(createWhatsAppMessage(data, trackCode))}`;
+            const whatsappWindow = window.open('about:blank', '_blank');
+
+            const sent = await notifyLead(data, 'نموذج تسجيل الموقع', trackCode);
+            if (whatsappWindow) {
+                whatsappWindow.location.href = whatsappUrl;
             } else {
-                alert('✅ تم استلام طلبك!\n\nجاري تحويلك إلى الواتساب...');
+                window.location.href = whatsappUrl;
             }
 
-            // تحويل للواتساب مع رسالة مخصصة
-            const whatsappMessage = createWhatsAppMessage(name, message, trackCode);
-            const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(whatsappMessage)}`;
-            
-            setTimeout(() => {
-                window.open(whatsappUrl, '_blank');
-            }, 500);
-
-        } catch (error) {
-            console.error('Form Error:', error);
-            
-            // تحويل مباشر للواتساب في حالة الخطأ
-            const fallbackMessage = 'السلام عليكم، أريد الاستفسار عن خدمات معهد درة الأقصى';
-            window.open(`https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(fallbackMessage)}`, '_blank');
-            
-        } finally {
-            if (submitBtn) {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = 'إرسال الرسالة';
+            if (sent) {
+                status.textContent = 'تم إرسال بياناتك بنجاح. أكمل إرسال الرسالة من واتساب.';
+                status.className = 'lead-form-status success';
+                form.reset();
+            } else {
+                status.textContent = 'تعذر تأكيد وصول التسجيل إلى المعهد. يمكنك متابعة التواصل عبر واتساب، ويرجى إعادة المحاولة لاحقاً.';
+                status.className = 'lead-form-status error';
             }
-        }
-    };
+
+            submitButton.disabled = false;
+            submitButton.innerHTML = originalLabel;
+        });
+    }
+    initLeadForm();
 
     // ===== تأثيرات الظهور عند التمرير (Intersection Observer) =====
     function initScrollAnimations() {
