@@ -86,7 +86,7 @@ for (const f of files) {
 // Every article has its own social image and a closing sentence; those with a photo show it, credit it, and it is listed on the credits page.
 for (const [f, h] of pages) if (/^\/blog\/[^/]+\/index/.test(f)) {
   const slug = f.split('/')[2];
-  for (const want of [`/og/${slug}.png`, ...(photos[slug] ? [`/photos/${slug}-600.webp`, `/photos/${slug}-1200.webp`] : [])]) if (!has.has(want) || !h.includes(want)) fail(urlOf(f), `does not use ${want}`);
+  for (const want of [`/og/${slug}.png`, ...(photos[slug] ? [`/photos/${slug}-600.webp`, `/photos/${slug}-800.webp`, `/photos/${slug}-1200.webp`] : [])]) if (!has.has(want) || !h.includes(want)) fail(urlOf(f), `does not use ${want}`);
   const p = photos[slug];
   if (p && (!h.includes(p.page.replaceAll('&', '&amp;')) || !pages.get('/image-credits/index.html')?.includes(p.page.replaceAll('&', '&amp;')))) fail(urlOf(f), 'photo source not credited');
   if (p && !/^(CC0|Public domain|CC BY( |$)|CC BY-SA )/i.test(p.license)) fail(urlOf(f), `licence "${p.license}" does not allow reuse`);
@@ -99,7 +99,7 @@ for (const [f, h] of pages) if (/^\/blog\/[^/]+\/index/.test(f)) {
   if (!h.includes('class="therefore"')) fail(urlOf(f), 'no takeaway');
   if (![...pages].some(([g, x]) => g !== f && /^\/blog\/[^/]+\/index/.test(g) && x.includes(`href="/blog/${slug}/"`))) fail(urlOf(f), 'no other article links here');
 }
-for (const f of files) if (/^\/(art|og|photos)\/.+\.(webp|png)$/.test(f) && !/\/(default\.png|grain\.webp)$/.test(f) && !has.has(`/blog/${f.split('/')[2].replace(/(-600|-1200)?\.\w+$/, '')}/index.html`)) fail(f, 'image belongs to no article');
+for (const f of files) if (/^\/(art|og|photos)\/.+\.(webp|png)$/.test(f) && !/\/(default\.png|grain\.webp)$/.test(f) && !has.has(`/blog/${f.split('/')[2].replace(/(-600|-800|-1200)?\.\w+$/, '')}/index.html`)) fail(f, 'image belongs to no article');
 // Removed on request: reading time and the old footer line.
 for (const [f, h] of pages) if (/Learn\. Understand|reading time|min read|(دقيقة|دقائق|دقيقتان) (قراءة|للقراءة)|(مدة|وقت|زمن) القراءة/i.test(h)) fail(urlOf(f), 'reading time or old footer line');
 for (const [f, h] of pages) for (const m of h.matchAll(/<(a|summary)\b[^>]*>/g)) if (!/tabindex=/.test(m[0])) { fail(urlOf(f), `not reachable by Tab in Safari: ${m[0].slice(0, 80)}`); break; }

@@ -16,7 +16,7 @@ await Promise.all(Object.entries(photos).map(async ([slug, p]) => {
   // `focus` is how far down (0 to 1) the crop sits when the picture is taller than the frame.
   const h = Math.min(height, Math.round((width * p.height) / 1200)), w = Math.min(width, Math.round((height * 1200) / p.height));
   const area = { left: Math.round((width - w) / 2), top: Math.round((height - h) * (p.focus ?? 0.5)), width: w, height: h };
-  for (const size of [600, 1200]) {
+  for (const size of [600, 800, 1200]) {
     await sharp(path.join(from, file)).extract(area).flatten({ background: '#f3eee5' }).resize(size, Math.round((size * p.height) / 1200)).webp({ quality: size === 600 ? 72 : 76 }).toFile(`public/photos/${slug}-${size}.webp`);
   }
 }));

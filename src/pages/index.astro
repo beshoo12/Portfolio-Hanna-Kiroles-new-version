@@ -43,7 +43,7 @@ const guides = support('general').slice(0, 4);
   <div class="wrap">
     <section aria-labelledby="latest">
       <h2 class="part" id="latest">أحدث المقالات</h2>
-      {latest.map((a, i) => <Entry article={a} heading="h3" look={i === 0 ? 'lead' : photoOf(a) ? undefined : 'text'} />)}
+      {latest.map((a, i) => <Entry article={a} heading="h3" eager={i === 0} look={i === 0 ? 'lead' : photoOf(a) ? undefined : 'text'} />)}
       <p class="more"><a href="/blog/">كل المقالات</a>، وعددها {all.length}، من الأحدث.</p>
     </section>
 
