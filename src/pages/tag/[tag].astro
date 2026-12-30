@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Entry from '../../components/Entry.astro';
+import { countLabel, getArticles, tagSlug, tagUrl, type Article } from '../../lib/articles';
+export async function getStaticPaths() {
+  const all = await getArticles();
+  return [...new Set(all.flatMap((a) => a.data.tags))].map((tag) => ({
+    params: { tag: tagSlug(tag) },
+    props: { tag, articles: all.filter((a) => a.data.tags.includes(tag)) },
+  }));
+}
+const { tag, articles } = Astro.props as { tag: string; articles: Article[] };
+const crumbs = [{ label: 'الرئيسية', href: '/' }, { label: tag, href: tagUrl(tag) }];
+---
+{/* Tag pages help readers but repeat category content, so they stay out of the index. */}
+<Base title={`مقالات عن ${tag}`} description={`مقالات المدونة الموسومة بـ«${tag}».`} crumbs={crumbs} noindex pageType="CollectionPage">
+  <PageHead slot="opening" title={tag} intro={`${countLabel(articles.length)} تحت هذا الوسم.`} crumbs={crumbs} />
+  <div class="wrap">{articles.map((a) => <Entry article={a} />)}</div>
+</Base>

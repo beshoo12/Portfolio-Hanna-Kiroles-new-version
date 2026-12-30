@@ -1,0 +1,140 @@
+---
+import 'katex/dist/katex.min.css';
+import '../../styles/article.css';
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Ask from '../../components/Ask.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Entry from '../../components/Entry.astro';
+import Photo from '../../components/Photo.astro';
+import Icon from '../../components/Icon.astro';
+import { mdxComponents } from '../../components/mdx';
+import { SITE_URL } from '../../site.config.mjs';
+import { articleUrl, categoryOf, categoryUrl, datesOf, formatDate, getArticles, isoDay, ogUrl, photoOf, tagUrl } from '../../lib/articles';
+import { blogPosting } from '../../lib/schema';
+import { topicOf } from '../../lib/whatsapp';
+
+export const getStaticPaths = (async () => {
+  const all = await getArticles();
+  return all.map((article) => ({
+    params: { slug: article.id },
+    props: {
+      article,
+      related: article.data.related.map((r) => all.find((a) => a.id === r.id)).filter((a) => a !== undefined),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { article: a, related } = Astro.props;
+const { data } = a;
+const { Content, headings } = await render(a);
+const toc = headings.filter((h) => h.depth === 2);
+const category = categoryOf(a);
+const photo = photoOf(a);
+const dates = datesOf(a);
+const live = dates.published > dates.added;
+const url = new URL(articleUrl(a), SITE_URL).href;
+const crumbs = [
+  { label: 'الرئيسية', href: '/' },
+  ...(category.field === 'accounting' ? [{ label: 'المحاسبة', href: '/accounting/' }] : []),
+  { label: category.label, href: categoryUrl(data.category) },
+  { label: data.title, href: articleUrl(a) },
+];
+---
+<Base
+  title={data.seoTitle}
+  description={data.seoDescription}
+  image={ogUrl(a)}
+  type="article"
+  canonical={data.canonical}
+  noindex={data.noindex}
+  crumbs={crumbs}
+  schema={[blogPosting(a)]}
+  article={{ published: dates.published, modified: dates.modified, section: category.label, tags: data.tags, entry: a }}
+>
+  <div class="progress" aria-hidden="true"></div>
+  <article aria-labelledby="title">
+    <div class="wrap title-block">
+      <Breadcrumbs items={crumbs.slice(0, -1)} linkLast />
+      <h1 id="title">{data.title}</h1>
+      <p class="standfirst">{data.excerpt}</p>
+      <p class="dates">
+        {live ? 'نُشر في' : 'أُضيف إلى المدونة في'} <time datetime={isoDay(dates.published)}>{formatDate(dates.published)}</time>{isoDay(dates.modified) > isoDay(dates.published) && <Fragment>، وحُدّث في <time datetime={isoDay(dates.modified)}>{formatDate(dates.modified)}</time></Fragment>}
+      </p>
+    </div>
+    {photo && (
+      <figure class="wrap frontispiece">
+        <Photo article={a} sizes="(max-width: 64rem) 92vw, 54rem" alt={photo.alt} eager />
+        <figcaption>{photo.caption} <small>الصورة: <a href={photo.page} target="_blank" rel="noopener"><bdi>{photo.creator || photo.title}</bdi></a>، <bdi>{photo.license}</bdi>.</small></figcaption>
+      </figure>
+    )}
+    <div class="wrap reading">
+      {toc.length > 2 && (
+        <details class="toc" open>
+          <summary>في هذا المقال</summary>
+          <ol class="plain">{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+          <script is:inline>if (innerWidth < 1408) document.currentScript.parentElement.open = false;</script>
+        </details>
+      )}
+      <div class="prose"><Content components={mdxComponents} /></div>
+      {data.takeaway && <div class="therefore"><b>الخلاصة</b><p>{data.takeaway}</p></div>}
+      <div class="after">
+        <Ask about={a} title={`سؤال عن «${topicOf(data.title)}»؟`} text="توقفت عند خطوة، أو وجدت خطأ؟ تفتح الرسالة وفيها اسم الموضوع، وتعدّلها كما تشاء قبل الإرسال." button="اسأل عبر واتساب" />
+        <div class="share">
+          {data.printable && <button class="btn" type="button" data-print><Icon name="print" size={20} /> اطبع هذه الورقة</button>}
+          <button class="btn" type="button" data-copy={url}><Icon name="link" size={20} /> <span aria-live="polite">انسخ الرابط</span></button>
+          <button class="btn" type="button" data-share hidden><Icon name="share" size={20} /> مشاركة</button>
+        </div>
+        {data.sources.length > 0 && (
+          <section class="sources" aria-labelledby="sources-title">
+            <h2 id="sources-title">المصادر</h2>
+            <ul>{data.sources.map((s) => <li><a href={s.url} target="_blank" rel="noopener">{s.title}</a></li>)}</ul>
+          </section>
+        )}
+        <p class="small">
+          في موضوعات: {data.tags.map((t, i) => <Fragment>{i > 0 && '، '}<a href={tagUrl(t)} rel="tag">{t}</a></Fragment>)}.
+        </p>
+      </div>
+      {related.length > 0 && (
+        <section class="next" aria-labelledby="next-title">
+          <h2 id="next-title">تابع القراءة</h2>
+          {related.slice(0, 3).map((r) => <Entry article={r} heading="h3" look="text" />)}
+        </section>
+      )}
+    </div>
+  </article>
+</Base>
+<script>
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+
+  const copy = document.querySelector<HTMLButtonElement>('[data-copy]')!;
+  copy.addEventListener('click', async () => {
+    const label = copy.querySelector('span')!;
+    let ok = true;
+    try {
+      await navigator.clipboard.writeText(copy.dataset.copy!);
+    } catch {
+      // Browsers inside chat apps often block the clipboard API but allow this older route.
+      const field = Object.assign(document.createElement('textarea'), { value: copy.dataset.copy, readOnly: true });
+      field.style.cssText = 'position:fixed;top:0;opacity:0';
+      document.body.append(field);
+      field.select();
+      ok = document.execCommand('copy');
+      field.remove();
+      copy.focus();
+    }
+    label.textContent = ok ? 'تم نسخ الرابط' : 'تعذّر النسخ، انسخه من شريط العنوان';
+    setTimeout(() => (label.textContent = 'انسخ الرابط'), 2500);
+  });
+
+  const share = document.querySelector<HTMLButtonElement>('[data-share]')!;
+  if (navigator.share) {
+    share.hidden = false;
+    share.addEventListener('click', () => navigator.share({ title: document.title, url: copy.dataset.copy }).catch(() => {}));
+  }
+
+  // Printing should include the solutions.
+  addEventListener('beforeprint', () => document.querySelectorAll<HTMLDetailsElement>('.solution').forEach((d) => (d.open = true)));
+
+</script>

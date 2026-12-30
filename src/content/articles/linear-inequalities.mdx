@@ -1,0 +1,146 @@
+---
+title: "المتباينات الخطية: متى تنقلب علامة المقارنة؟"
+excerpt: "تُحل المتباينة كالمعادلة تمامًا، إلا في خطوة واحدة. إذا فهمت لماذا تنقلب العلامة عند الضرب في سالب فلن تنساها."
+category: mathematics
+tags: ["الجبر","المعادلات"]
+publishedAt: 2026-12-30
+updatedAt: 2026-12-30
+status: published
+order: 17
+takeaway: "حلها كالمعادلة، واقلب العلامة حين تضرب أو تقسم على سالب. ثم جرّب عددًا من منطقة الحل، فالجواب هنا مجال وليس نقطة."
+seoTitle: "المتباينات الخطية: الحل والتمثيل على خط الأعداد"
+seoDescription: "شرح حل المتباينات الخطية والمزدوجة وتمثيلها على خط الأعداد وكتابتها على صورة فترة، ولماذا تنقلب العلامة عند الضرب في عدد سالب، مع تدريبات."
+primaryKeyword: "المتباينات الخطية"
+secondaryKeywords: ["حل المتباينات","تمثيل المتباينة على خط الأعداد","الفترات","المتباينة المزدوجة"]
+related: ["linear-equations","functions-domain-range","negative-numbers"]
+---
+
+المعادلة $x+3=10$ لها حل واحد، 7. أما $x+3\lt10$ فحلولها كل عدد أصغر من 7: 6 و0 و−100 و6.99. المتباينة لا تسأل عن عدد، بل عن **مجموعة أعداد**.
+
+## الحل كحل المعادلة
+
+لك أن تجمع أو تطرح العدد نفسه من الطرفين، أو تضرب أو تقسم على عدد **موجب**، وتبقى العلامة كما هي.
+
+<Example title="مثال 1">
+
+$$
+4x-5\le19
+$$
+
+نضيف 5: $4x\le24$. نقسم على 4: $x\le6$.
+
+</Example>
+
+## الخطوة الوحيدة المختلفة
+
+نعرف أن 3 أصغر من 5. اضرب الطرفين في −1: هل −3 أصغر من −5؟ لا، بل أكبر. الضرب في سالب يعكس مواقع الأعداد حول الصفر، كصورة في مرآة، فينعكس ترتيبها.
+
+<Note type="definition" title="القاعدة">
+
+عند ضرب طرفي المتباينة أو قسمتهما على عدد **سالب** اقلب علامة المقارنة.
+
+</Note>
+
+<Example title="مثال 2">
+
+$$
+7-2x\gt15
+$$
+
+نطرح 7: $-2x\gt8$. نقسم على −2 ونقلب: $x\lt-4$.
+
+نختبر عددًا من الحل، −5: $7+10=17$ وهي أكبر من 15، صحيح. وعددًا خارجه، 0: 7 ليست أكبر من 15، كما نتوقع.
+
+</Example>
+
+يمكنك تجنب القلب: انقل حد $x$ إلى الطرف الذي يكون فيه موجبًا. من $7-2x\gt15$ نحصل على $7-15\gt2x$، أي $-4\gt x$. وهي النتيجة نفسها.
+
+## التمثيل على خط الأعداد
+
+- دائرة **مفتوحة** مع $\lt$ و $\gt$: العدد نفسه ليس حلًا.
+- دائرة **مغلقة** مع $\le$ و $\ge$: العدد نفسه حل.
+- ظلّل الجهة التي فيها الحلول.
+
+| المتباينة | الفترة | الدائرة |
+|---|---|---|
+| $x\gt2$ | $(2,\infty)$ | مفتوحة |
+| $x\le6$ | $(-\infty,6]$ | مغلقة |
+| $-1\le x\lt4$ | $[-1,4)$ | مغلقة ثم مفتوحة |
+
+القوس المربع يشمل العدد، والقوس العادي لا يشمله. والرمز $\infty$ يأخذ دائمًا قوسًا عاديًا لأنه ليس عددًا نصل إليه.
+
+## المتباينة المزدوجة
+
+<Example title="مثال 3">
+
+$$
+-3\le2x+1\lt9
+$$
+
+نطبق كل خطوة على الأجزاء الثلاثة. نطرح 1: $-4\le2x\lt8$. نقسم على 2: $-2\le x\lt4$.
+
+الأعداد الصحيحة في هذا الحل: −2 و−1 و0 و1 و2 و3، وعددها ستة.
+
+<Figure caption="حل المثال 3 على خط الأعداد.">
+
+<svg viewBox="0 0 640 140" role="img" aria-label="خط أعداد مظلل من ناقص 2 بدائرة مغلقة إلى 4 بدائرة مفتوحة"><path d="M20 80H620" stroke="#202435" stroke-width="3" fill="none"/><path d="M220 80H520" stroke="#b8683f" stroke-width="9" fill="none"/><path d="M70 72V88" stroke="#202435" stroke-width="2" fill="none"/><text direction="ltr" x="70" y="118" text-anchor="middle" font-size="20" fill="#202435">−5</text><path d="M120 72V88" stroke="#202435" stroke-width="2" fill="none"/><text direction="ltr" x="120" y="118" text-anchor="middle" font-size="20" fill="#202435">−4</text><path d="M170 72V88" stroke="#202435" stroke-width="2" fill="none"/><text direction="ltr" x="170" y="118" text-anchor="middle" font-size="20" fill="#202435">−3</text><path d="M220 72V88" stroke="#202435" stroke-width="2" fill="none"/><text direction="ltr" x="220" y="118" text-anchor="middle" font-size="20" fill="#202435">−2</text><path d="M270 72V88" stroke="#202435" stroke-width="2" fill="none"/><text direction="ltr" x="270" y="118" text-anchor="middle" font-size="20" fill="#202435">−1</text><path d="M320 72V88" stroke="#202435" stroke-width="2" fill="none"/><text x="320" y="118" text-anchor="middle" font-size="20" fill="#202435">0</text><path d="M370 72V88" stroke="#202435" stroke-width="2" fill="none"/><text x="370" y="118" text-anchor="middle" font-size="20" fill="#202435">1</text><path d="M420 72V88" stroke="#202435" stroke-width="2" fill="none"/><text x="420" y="118" text-anchor="middle" font-size="20" fill="#202435">2</text><path d="M470 72V88" stroke="#202435" stroke-width="2" fill="none"/><text x="470" y="118" text-anchor="middle" font-size="20" fill="#202435">3</text><path d="M520 72V88" stroke="#202435" stroke-width="2" fill="none"/><text x="520" y="118" text-anchor="middle" font-size="20" fill="#202435">4</text><path d="M570 72V88" stroke="#202435" stroke-width="2" fill="none"/><text x="570" y="118" text-anchor="middle" font-size="20" fill="#202435">5</text><circle cx="220" cy="80" r="11" fill="#b8683f"/><circle cx="520" cy="80" r="10" fill="#f3eee5" stroke="#b8683f" stroke-width="4"/><text x="220" y="48" text-anchor="middle" font-size="18" fill="#97502c" font-weight="600">مغلقة: −2 حل</text><text x="510" y="48" text-anchor="middle" font-size="18" fill="#97502c" font-weight="600">مفتوحة: 4 ليس حلًا</text></svg>
+
+</Figure>
+
+</Example>
+
+## من الواقع
+
+<Example title="مثال 4: ميزانية">
+
+معك 50 دينارًا، والاشتراك في نادٍ 14 دينارًا ثم 4.5 دينار لكل حصة. كم حصة تستطيع أن تحضر؟
+
+$$
+14+4.5n\le50 \;\Longrightarrow\; 4.5n\le36 \;\Longrightarrow\; n\le8
+$$
+
+حتى 8 حصص. وكلمة «على الأكثر» تقابل $\le$، وكلمة «على الأقل» تقابل $\ge$.
+
+</Example>
+
+لو كان الناتج 8.7 لكان الجواب 8 لا 9، لأن الحصة التاسعة تتجاوز الميزانية. في مسائل العد يحدد السياق اتجاه التقريب.
+
+## تدرّب بنفسك
+
+<Exercise n={1}>
+
+حل: $5x+2\ge3x-8$
+
+<Solution>
+
+$2x\ge-10$، إذن $x\ge-5$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise n={2}>
+
+حل: $\dfrac{x}{-3}\lt2$
+
+<Solution>
+
+نضرب في −3 ونقلب: $x\gt-6$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise n={3}>
+
+كم عددًا صحيحًا يحقق $1\lt3x-2\le13$؟
+
+<Solution>
+
+$3\lt3x\le15$، إذن $1\lt x\le5$. الأعداد 2 و3 و4 و5، وعددها أربعة.
+
+</Solution>
+
+</Exercise>
+
+إذا أردت مراجعة خطوات النقل والقسمة فابدأ من [حل المعادلات الخطية](/blog/linear-equations/).

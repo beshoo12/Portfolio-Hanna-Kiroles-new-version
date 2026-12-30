@@ -1,0 +1,21 @@
+---
+type Line = [label: string, amount: number];
+interface Props { accounts: { name: string; debit?: Line[]; credit?: Line[]; balance?: string }[] }
+const { accounts } = Astro.props;
+const fmt = (n: number) => n.toLocaleString('en-US');
+---
+<div class="t-accounts">
+  {accounts.map((a) => (
+    <div class="t-account" role="group" aria-label={`حساب ${a.name}`}>
+      <div class="t-name">{a.name}</div>
+      <div class="t-body">
+        {([['مدين', a.debit], ['دائن', a.credit]] as const).map(([side, lines]) => (
+          <div class="t-side"><span>{side}</span>
+            {(lines ?? []).map(([l, n]) => <div class="t-line"><span>{l}</span> <b>{fmt(n)}</b></div>)}
+          </div>
+        ))}
+      </div>
+      {a.balance && <div class="t-balance">{a.balance}</div>}
+    </div>
+  ))}
+</div>

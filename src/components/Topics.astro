@@ -1,0 +1,8 @@
+---
+/** Every section with its one-line description, as a plain index. */
+import { categories } from '../site.config.mjs';
+import { categoryUrl, getArticles } from '../lib/articles';
+const all = await getArticles();
+const cats = Object.entries(categories).map(([slug, c]) => ({ slug, label: c.label, n: all.filter((a) => a.data.category === slug).length })).filter((c) => c.n);
+---
+<ul class="titles" aria-label="أقسام المدونة">{cats.map((c) => <li><a href={categoryUrl(c.slug)}><span>{c.label}</span><small>{c.n}</small></a></li>)}</ul>

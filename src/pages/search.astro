@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import Topics from '../components/Topics.astro';
+import PageHead from '../components/PageHead.astro';
+import SearchForm from '../components/SearchForm.astro';
+---
+<Base title="البحث في المقالات" description="ابحث في مقالات المحاسبة والرياضيات بالعنوان أو المحتوى أو القسم." noindex pageType="SearchResultsPage">
+  <PageHead slot="opening" title="البحث"><div style="max-width:44rem;margin-block-start:1rem"><SearchForm id="q" autofocus /></div></PageHead>
+  <div class="wrap search-page" style="--page:52rem">
+    <noscript><p>البحث يحتاج إلى تفعيل JavaScript. يمكنك تصفح <a href="/archive/">الأرشيف الكامل</a> بدلًا من ذلك.</p></noscript>
+    <p id="status" role="status"></p>
+    <div id="results"></div>
+    <div id="empty">
+      <p>اكتب موضوعًا أو مصطلحًا، أو ابدأ من أحد الأقسام:</p>
+      <Topics />
+    </div>
+  </div>
+</Base>
+<style is:global>
+  .search-page { min-height: 45vh; }
+  .search-page #status { color: var(--muted); }
+  .search-page #empty p { margin-block-end: 1rem; }
+  .hit { padding-block: 1.5rem; border-block-end: 1px solid var(--line); position: relative; }
+  .hit h2 { font-size: 1.5rem; margin-block: 0.15rem 0.35rem; }
+  .hit span { color: var(--accent); font-size: var(--t-sm); }
+  .hit p { font: 400 1.125rem/1.85 var(--font-text); color: var(--ink-2); }
+  .hit .link::after { content: ''; position: absolute; inset: 0; }
+</style>
+<script>
+  import { normalize, tokens } from '../lib/normalize';
+  type Doc = { u: string; t: string; e: string; c: string; g: string[]; h: string; b: string };
+  type Indexed = Doc & { nt: string; ne: string; nc: string };
+
+  const input = document.querySelector<HTMLInputElement>('#q')!;
+  const results = document.getElementById('results')!;
+  const status = document.getElementById('status')!;
+  const empty = document.getElementById('empty')!;
+  let index: Promise<Indexed[]> | undefined;
+
+  const load = () => (index ??= fetch('/search-index.json')
+    .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    .then((docs: Doc[]) => docs.map((d) => ({ ...d, nt: normalize(d.t), ne: normalize(d.e), nc: normalize(`${d.c} ${d.g.join(' ')}`) })))
+    .catch((e) => { index = undefined; throw e; }));
+
+  /** Every query word must appear somewhere; where it appears decides the rank. */
+  const score = (d: Indexed, words: string[]) => {
+    let total = 0;
+    for (const w of words) {
+      const s = (d.nt.includes(w) ? 10 : 0) + (d.nc.includes(w) ? 6 : 0) + (d.h.includes(w) ? 4 : 0) + (d.ne.includes(w) ? 3 : 0) + (d.b.includes(w) ? 1 : 0);
+      if (!s) return 0;
+      total += s;
+    }
+    return total;
+  };
+
+  const hit = (d: Doc) => {
+    const el = document.createElement('article');
+    el.className = 'hit';
+    const cat = document.createElement('span'); cat.textContent = d.c;
+    const h = document.createElement('h2');
+    const a = document.createElement('a'); a.className = 'link'; a.href = d.u; a.textContent = d.t;
+    const p = document.createElement('p'); p.textContent = d.e;
+    h.append(a); el.append(cat, h, p);
+    return el;
+  };
+
+  const countText = (n: number) => n === 1 ? 'نتيجة واحدة' : n === 2 ? 'نتيجتان' : n <= 10 ? `${n} نتائج` : `${n} نتيجة`;
+
+  async function run() {
+    const q = input.value.trim();
+    const words = tokens(q);
+    history.replaceState(null, '', q ? `?q=${encodeURIComponent(q)}` : location.pathname);
+    if (!words.length) { results.replaceChildren(); status.textContent = ''; empty.hidden = false; return; }
+    try {
+      const docs = await load();
+      if (input.value.trim() !== q) return;
+      const found = docs.map((d) => ({ d, s: score(d, words) })).filter((x) => x.s).sort((a, b) => b.s - a.s);
+      results.replaceChildren(...found.map((x) => hit(x.d)));
+      status.textContent = found.length ? `${countText(found.length)} عن «${q}»` : `لا نتائج عن «${q}». جرّب كلمة واحدة، أو مصطلحًا أعم.`;
+      empty.hidden = found.length > 0;
+    } catch {
+      status.textContent = 'تعذّر تحميل البحث. تحقق من الاتصال ثم أعد المحاولة.';
+    }
+  }
+
+  let timer = 0;
+  input.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(run, 150); });
+  input.form!.addEventListener('submit', (e) => { e.preventDefault(); run(); });
+  input.value = new URLSearchParams(location.search).get('q') ?? '';
+  if (input.value) run();
+</script>

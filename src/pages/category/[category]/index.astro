@@ -1,0 +1,9 @@
+---
+import CategoryPage from '../../../components/CategoryPage.astro';
+import { getArticles, type CategorySlug } from '../../../lib/articles';
+// Only categories that have articles get a page, so none is ever empty.
+export async function getStaticPaths() {
+  return [...new Set((await getArticles()).map((a) => a.data.category))].map((category) => ({ params: { category } }));
+}
+---
+<CategoryPage category={Astro.params.category as CategorySlug} />

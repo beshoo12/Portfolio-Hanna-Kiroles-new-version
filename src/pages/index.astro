@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+import Ask from '../components/Ask.astro';
+import CyclePath from '../components/CyclePath.astro';
+import Entry from '../components/Entry.astro';
+import Icon from '../components/Icon.astro';
+import Titles from '../components/Titles.astro';
+import { categories, site } from '../site.config.mjs';
+import { categoryUrl, countLabel, fieldOf, getArticles, photoOf, type Article } from '../lib/articles';
+import { place } from '../lib/sequence';
+import { whatsappUrl } from '../lib/whatsapp';
+
+/* The front of the blog: a short opening, then one stream: the newest, a chosen few, the accounting sections, the supporting subjects. */
+const all = await getArticles();
+const lead = all.find((a) => a.data.featured) ?? all[0];
+const latest = [lead, ...all.filter((a) => a !== lead).slice(0, 4)];
+// Chosen by hand. A slug that is not live is skipped.
+const chosen = ['cash-flow-statement', 'debit-and-credit', 'break-even-analysis', 'history-of-algebra', 'time-value-of-money']
+  .map((id) => all.find((a) => a.id === id)).filter((a): a is Article => a !== undefined && !latest.includes(a));
+const shown = new Set([...latest, ...chosen]);
+const inLearningOrder = [...all].sort((a, b) => place(a.id) - place(b.id));
+const sections = Object.entries(categories).filter(([, c]) => c.field === 'accounting').map(([slug, c]) => {
+  const items = inLearningOrder.filter((a) => a.data.category === slug);
+  return { slug, ...c, n: items.length, items: items.filter((a) => !shown.has(a)).slice(0, 3) };
+});
+const support = (field: string) => all.filter((a) => fieldOf(a) === field && !shown.has(a));
+const maths = ['percentages', 'mean-median-mode', 'linear-equations', 'probability-basics'].map((id) => all.find((a) => a.id === id)).filter((a): a is Article => a !== undefined);
+const guides = support('general').slice(0, 4);
+---
+<Base title={`${site.name}: شرح المحاسبة بالعربية | ${site.nameEn}`} description={site.description}>
+  <section class="hero" slot="hero" aria-labelledby="hero-title">
+    <div class="hero-in">
+      <h1 id="hero-title">المحاسبة <em>أبسط مما تتخيل.</em></h1>
+      <p>مرحبًا بك في {site.name}، مساحة تعليمية نقرّب فيها المفاهيم المحاسبية والرياضية بأسلوب واضح ومنظم. من أساسيات المحاسبة إلى فهم القوائم المالية والتحليل، ومن القواعد إلى الأمثلة التطبيقية، ستجد هنا محتوى يساعدك على الفهم خطوة بخطوة.</p>
+      <p class="hero-end">ابدأ من الأساسيات، واكتشف المعرفة خطوة بخطوة.</p>
+      <div class="hero-links">
+        <a class="to-posts" href="/blog/">استكشف المقالات</a>
+        <a class="to-wa" href={whatsappUrl()} target="_blank" rel="noopener"><Icon name="whatsapp" size={22} /><span>اسألنا على واتساب</span></a>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section aria-labelledby="latest">
+      <h2 class="part" id="latest">أحدث المقالات</h2>
+      {latest.map((a, i) => <Entry article={a} heading="h3" look={i === 0 ? 'lead' : photoOf(a) ? undefined : 'text'} />)}
+      <p class="more"><a href="/blog/">كل المقالات</a>، وعددها {all.length}، من الأحدث.</p>
+    </section>
+
+    <section aria-labelledby="chosen">
+      <h2 class="part" id="chosen">مقالات مختارة</h2>
+      {chosen.map((a, i) => <Entry article={a} heading="h3" look={i === 0 && photoOf(a) ? 'wide' : undefined} />)}
+    </section>
+
+    <section aria-labelledby="sections">
+      <h2 class="part" id="sections">أقسام المحاسبة</h2>
+      <p class="lead-in">المحاسبة سلسلة: كل عملية تمر بهذه المراحل الست. ابدأ من المرحلة التي تعثرت عندها.</p>
+      <CyclePath />
+      <div class="pairs">
+        {sections.map((s) => (
+          <div>
+            <h3><a class="link" href={categoryUrl(s.slug)}>{s.label}</a> <small>{countLabel(s.n)}</small></h3>
+            <Titles articles={s.items} />
+          </div>
+        ))}
+      </div>
+      <p class="more"><a href="/accounting/">كل مقالات المحاسبة بترتيب التعلم</a></p>
+    </section>
+
+    <section aria-labelledby="support">
+      <h2 class="part" id="support">موضوعات مساندة</h2>
+      <p class="lead-in">الرياضيات والإحصاء التي تقوم عليها المحاسبة، وما يعينك على المراجعة.</p>
+      <div class="pairs">
+        <div><h3><a class="link" href={categoryUrl('mathematics')}>الرياضيات</a> و<a class="link" href={categoryUrl('statistics')}>الإحصاء</a></h3><Titles articles={maths} /></div>
+        <div><h3><a class="link" href={categoryUrl('exam-prep')}>المراجعات</a> و<a class="link" href={categoryUrl('guides')}>الأدلة</a></h3><Titles articles={guides} /></div>
+      </div>
+    </section>
+
+    <Ask />
+  </div>
+</Base>
+<style>
+  .part { font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2rem); font-weight: 300; color: var(--accent-2); margin-block-end: 1.25rem; }
+  section + section .part { margin-block-start: var(--gap); }
+  .lead-in { color: var(--ink-2); font-size: 1.125rem; margin-block: -0.75rem 1.5rem; }
+  .more { margin-block-start: 1.25rem; color: var(--ink-2); font-size: 1.125rem; }
+  .pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 2.25rem 3rem; margin-block-start: 2.25rem; }
+  .pairs h3 { font-size: 1.3rem; padding-block-end: 0.4rem; border-block-end: 1px solid var(--line-strong); }
+  .pairs h3 .link:hover, .pairs h3 .link:focus-visible { color: var(--accent-2); background-size: 100% 2px; }
+  .pairs small { font: 400 var(--t-sm) / 1.7 var(--font-ui); color: var(--muted); }
+  @media (max-width: 48rem) { .pairs { grid-template-columns: 1fr; } }
+</style>

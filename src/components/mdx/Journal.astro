@@ -1,0 +1,26 @@
+---
+/** Journal entries. The build fails if an entry does not balance. */
+interface Entry { debit: [string, number][]; credit: [string, number][]; memo?: string }
+interface Props { entries: Entry[]; caption?: string }
+const { entries, caption } = Astro.props;
+const sum = (l: [string, number][]) => l.reduce((t, [, n]) => t + n, 0);
+for (const e of entries) {
+  if (Math.abs(sum(e.debit) - sum(e.credit)) > 0.0005) throw new Error(`Unbalanced journal entry: ${e.memo ?? JSON.stringify(e)}`);
+}
+const fmt = (n: number) => n.toLocaleString('en-US');
+---
+<div class="table-wrap" tabindex="0" role="region" aria-label={caption ?? 'قيود اليومية'}>
+  <table class="journal">
+    {caption && <caption>{caption}</caption>}
+    <thead><tr><th scope="col">البيان</th><th scope="col" class="num">مدين</th><th scope="col" class="num">دائن</th></tr></thead>
+    <tbody>
+      {entries.map((e) => (
+        <Fragment>
+          {e.debit.map(([a, n]) => <tr class="memo-follow"><td>من حـ/ {a}</td><td class="num">{fmt(n)}</td><td class="num"></td></tr>)}
+          {e.credit.map(([a, n], i) => <tr class:list={['credit-line', { 'memo-follow': e.memo || i < e.credit.length - 1 }]}><td>إلى حـ/ {a}</td><td class="num"></td><td class="num">{fmt(n)}</td></tr>)}
+          {e.memo && <tr class="memo"><td colspan="3">{e.memo}</td></tr>}
+        </Fragment>
+      ))}
+    </tbody>
+  </table>
+</div>

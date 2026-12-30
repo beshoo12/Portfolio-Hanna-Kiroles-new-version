@@ -1,8 +1,5 @@
 {
-  "compilerOptions": {
-    "target": "ES6",
-    "outDir": "./dist",
-    "strict": true
-  },
-  "include": ["index.ts"]
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "src/**/*"],
+  "exclude": ["dist", "_legacy"]
 }

@@ -1,0 +1,16 @@
+---
+/** The invitation to write: a title, one sentence, one WhatsApp button. The message names the article or section it is given. */
+import { whatsapp } from '../site.config.mjs';
+import { whatsappUrl } from '../lib/whatsapp';
+import type { Article, CategorySlug } from '../lib/articles';
+import Icon from './Icon.astro';
+interface Props { about?: Article | CategorySlug; title?: string; text?: string; button?: string }
+const { about, title = 'هل لديك استفسار؟', text = 'إذا كان لديك سؤال حول أحد الموضوعات التعليمية، أو رغبت في الاستفسار عن محتوى المدونة، يسعدنا تواصلك معنا.', button = 'تواصل عبر واتساب' } = Astro.props;
+---
+<section class="ask" aria-labelledby="ask-title">
+  <div>
+    <h2 id="ask-title">{title}</h2>
+    <p>{text}</p>
+  </div>
+  <a class="wa-btn" href={whatsappUrl(about)} target="_blank" rel="noopener"><Icon name="whatsapp" size={24} />{button}<span class="sr-only"> على الرقم {whatsapp.display}</span></a>
+</section>

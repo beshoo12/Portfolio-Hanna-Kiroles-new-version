@@ -1,0 +1,11 @@
+---
+import { categoryOf, categoryUrl, formatDate, isoDay, type Article } from '../lib/articles';
+interface Props { article: Article; category?: boolean; date?: boolean }
+const { article: a, category = true, date = false } = Astro.props;
+---
+{(category || date) && (
+  <p class="meta">
+    {category && <a href={categoryUrl(a.data.category)}>{categoryOf(a).label}</a>}
+    {date && <time datetime={isoDay(a.data.publishedAt)}>{formatDate(a.data.publishedAt)}</time>}
+  </p>
+)}

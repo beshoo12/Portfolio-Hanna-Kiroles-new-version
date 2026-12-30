@@ -1,0 +1,9 @@
+---
+import Icon from './Icon.astro';
+const { id = 'q', autofocus = false } = Astro.props;
+---
+<form class="search-form" role="search" action="/search/" method="get">
+  <label class="sr-only" for={id}>ابحث في المقالات</label>
+  <input id={id} type="search" name="q" placeholder="ابحث في المقالات" autocomplete="off" autofocus={autofocus} />
+  <button type="submit" aria-label="ابحث"><Icon name="search" /></button>
+</form>

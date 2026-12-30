@@ -1,0 +1,46 @@
+{
+  "name": "accounting-made-easy",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": "26.x"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "art": "node scripts/art.mjs",
+    "check:maths": "node scripts/check-maths.mjs",
+    "verify": "node scripts/verify.mjs",
+    "lint": "eslint .",
+    "photos": "node scripts/photos.mjs"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.79.0"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/rss": "^4.0.20",
+    "@fontsource-variable/alexandria": "^6.0.2",
+    "@fontsource/ibm-plex-sans-arabic": "^6.0.1",
+    "astro": "^7.5.5",
+    "katex": "^0.19.6",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "sharp": "^0.35.6"
+  },
+  "overrides": {
+    "katex": "$katex",
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0"
+  }
+}

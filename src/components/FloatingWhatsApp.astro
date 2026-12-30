@@ -1,0 +1,8 @@
+---
+/** Fixed and always visible. The layout keeps a free place for it: the left margin on wide screens, the bottom bar on small ones. */
+import { whatsappUrl } from '../lib/whatsapp';
+import type { Article, CategorySlug } from '../lib/articles';
+import Icon from './Icon.astro';
+interface Props { article?: Article }
+---
+<a class="float-wa" href={whatsappUrl(Astro.props.article ?? (Astro.url.pathname.match(/^\/category\/([^/]+)/)?.[1] as CategorySlug | undefined))} target="_blank" rel="noopener" aria-label="راسلنا على واتساب"><Icon name="whatsapp" size={30} /></a>

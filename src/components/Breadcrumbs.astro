@@ -1,0 +1,10 @@
+---
+import type { Crumb } from '../lib/schema';
+interface Props { items: Crumb[]; linkLast?: boolean }
+const { items, linkLast } = Astro.props;
+---
+<nav class="crumbs" aria-label="مسار التنقل">
+  <ol class="plain">
+    {items.map((c, i) => <li>{linkLast || i < items.length - 1 ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>)}
+  </ol>
+</nav>

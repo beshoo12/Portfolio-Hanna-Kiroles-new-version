@@ -1,0 +1,60 @@
+---
+/**
+ * Discovering content: the sections, then what to read next. The main links live in Navbar.
+ * Under 64rem it is a drawer, opened from a bar at the foot of the window where the WhatsApp button also sits, so nothing covers the text.
+ */
+import { categories } from '../site.config.mjs';
+import { articleUrl, categoryUrl, countLabel, fieldOf, getArticles, type Article } from '../lib/articles';
+import { place } from '../lib/sequence';
+import Icon from './Icon.astro';
+interface Props { article?: Article }
+const { article } = Astro.props;
+const path = Astro.url.pathname;
+const all = await getArticles();
+const groups = [['accounting', 'المحاسبة'], ['mathematics', 'الرياضيات والإحصاء'], ['general', 'المراجعة والأدلة']].map(([field, label]) => ({
+  field, label,
+  items: Object.entries(categories).filter(([, c]) => c.field === field).map(([slug, c]) => ({ slug, label: c.label, n: all.filter((a) => a.data.category === slug).length })).filter((c) => c.n),
+}));
+const byId = (ids: string[]) => ids.map((id) => all.find((a) => a.id === id)).filter((a): a is Article => !!a);
+
+// Beside an accounting article: its place on the learning path. Beside any other: its neighbours in the section. Elsewhere: where to begin, and what is new.
+const lists: { title: string; items: Article[]; note?: string }[] = [];
+if (article && fieldOf(article) === 'accounting') {
+  const way = all.filter((a) => fieldOf(a) === 'accounting').sort((a, b) => place(a.id) - place(b.id));
+  const at = way.findIndex((a) => a.id === article.id);
+  lists.push({ title: 'التالي في ترتيب التعلم', note: `أنت في المقال ${at + 1} من ${way.length}`, items: [1, 2, 3].map((i) => way[(at + i) % way.length]) });
+} else if (article) {
+  const same = all.filter((a) => a.data.category === article.data.category);
+  const at = same.findIndex((a) => a.id === article.id);
+  lists.push({ title: 'من القسم نفسه', items: [1, 2, 3, 4].map((i) => same[(at + i) % same.length]).filter((a, i, l) => a !== article && l.indexOf(a) === i) });
+} else {
+  lists.push({ title: 'مقالات أساسية', items: byId(['what-is-accounting', 'debit-and-credit', 'break-even-analysis', 'percentages']) });
+  if (path !== '/' && !path.startsWith('/blog/')) lists.push({ title: 'أحدث المقالات', items: all.slice(0, 3) });
+}
+---
+<aside class="side" aria-label="الأقسام وموضوعات مختارة">
+  <div class="dock">
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="side-panel" data-opens="side"><Icon name="sections" size={22} />الأقسام</button>
+    <a href="/search/" aria-current={path === '/search/' ? 'page' : undefined}><Icon name="search" size={20} />بحث</a>
+    <a class="dock-archive" href="/archive/" aria-current={path === '/archive/' ? 'page' : undefined}>الأرشيف</a>
+  </div>
+  <div class="side-panel" id="side-panel">
+    <nav aria-labelledby="side-sections">
+      <p class="side-title" id="side-sections">الأقسام</p>
+      {groups.map((g) => (
+        <div class="side-group">
+          <p id={`side-${g.field}`}>{g.label}</p>
+          <ul class="plain" aria-labelledby={`side-${g.field}`}>{g.items.map((c) => <li><a href={categoryUrl(c.slug)} aria-current={path === categoryUrl(c.slug) ? 'page' : article?.data.category === c.slug || path.startsWith(categoryUrl(c.slug)) ? 'true' : undefined}>{c.label}<small aria-label={countLabel(c.n)}>{c.n}</small></a></li>)}</ul>
+        </div>
+      ))}
+    </nav>
+    {lists.map((l, i) => (
+      <nav aria-labelledby={`side-list-${i}`}>
+        <p class="side-title" id={`side-list-${i}`}>{l.title}</p>
+        {l.note && <p class="side-note">{l.note}</p>}
+        <ul class="plain side-picks">{l.items.map((a) => <li><a href={articleUrl(a)}>{a.data.title}</a></li>)}</ul>
+      </nav>
+    ))}
+    <a class="side-all" href="/archive/">كل العناوين في الأرشيف</a>
+  </div>
+</aside>

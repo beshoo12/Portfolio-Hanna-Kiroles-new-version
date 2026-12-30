@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Ask from '../components/Ask.astro';
+import { contactEmail, site, whatsapp } from '../site.config.mjs';
+const crumbs = [{ label: 'الرئيسية', href: '/' }, { label: 'تواصل معنا', href: '/contact/' }];
+const topics = [
+  { t: 'سؤال عن موضوع', d: 'اذكر عنوان المقال أو الدرس، والنقطة التي توقفت عندها.' },
+  { t: 'تصحيح خطأ', d: 'اذكر عنوان المقال، ورقم المثال أو السطر، وما تراه صحيحًا.' },
+  { t: 'اقتراح موضوع', d: 'اكتب السؤال كما يدور في ذهنك، والمرحلة الدراسية إن كانت مهمة.' },
+  { t: 'ملاحظة على الموقع', d: 'اذكر الصفحة ونوع الجهاز والمتصفح، ليسهل تكرار المشكلة.' },
+];
+---
+<Base title="تواصل معنا" description={`كيف ترسل إلى مدونة «${site.name}» تصحيحًا لخطأ في مقال، أو اقتراحًا لموضوع جديد، أو ملاحظة على الموقع.`} crumbs={crumbs} pageType="ContactPage">
+  <PageHead slot="opening" title="تواصل معنا" intro="سؤال عن موضوع، أو خطأ وجدته في مقال، أو موضوع تتمنى أن نكتبه. كلما كانت الرسالة محددة، كان الرد عليها أسهل." crumbs={crumbs} />
+  <div class="wrap narrow page">
+    <Ask title="راسلنا على واتساب" text={`أسرع طريقة للوصول إلينا، على الرقم \u2066${whatsapp.display}\u2069. تفتح الرسالة جاهزة، وتعدّلها كما تشاء قبل الإرسال.`} />
+    {contactEmail && <p><a href={`mailto:${contactEmail}`}>أو بالبريد: <span class="ltr">{contactEmail}</span></a></p>}
+    <h2>ماذا تكتب في رسالتك؟</h2>
+    <dl>{topics.map((x) => <div><dt>{x.t}</dt><dd>{x.d}</dd></div>)}</dl>
+    <h2>ما الذي لا نستطيع تقديمه؟</h2>
+    <p>لا نحل الواجبات والاختبارات نيابة عن الطالب، ولا نقدم استشارات استثمارية أو ضريبية. المقالات للتعلم فقط.</p>
+  </div>
+</Base>
+<style>
+  dl > div { padding-block: 1rem; border-block-end: 1px solid var(--line); }
+  dt { font-weight: 600; }
+  dd { margin: 0; }
+</style>

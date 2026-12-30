@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Ask from '../components/Ask.astro';
+import CyclePath from '../components/CyclePath.astro';
+import PageHead from '../components/PageHead.astro';
+import Titles from '../components/Titles.astro';
+import { categories } from '../site.config.mjs';
+import { categoryUrl, countLabel, fieldOf, getArticles } from '../lib/articles';
+import { place } from '../lib/sequence';
+const all = (await getArticles()).filter((a) => fieldOf(a) === 'accounting').sort((a, b) => place(a.id) - place(b.id));
+const groups = Object.entries(categories).filter(([, c]) => c.field === 'accounting').map(([slug, c]) => ({ slug, ...c, items: all.filter((a) => a.data.category === slug) }));
+const crumbs = [{ label: 'الرئيسية', href: '/' }, { label: 'المحاسبة', href: '/accounting/' }];
+---
+<Base title="شرح المحاسبة: من المبادئ إلى القوائم" description="دليل المحاسبة بالعربية في صفحة واحدة: مبادئ المحاسبة، والقيود والتسويات، والقوائم المالية وتحليلها، والتكاليف والمحاسبة الإدارية، بترتيب يمكنك اتباعه." crumbs={crumbs} pageType="CollectionPage">
+  <PageHead slot="opening" title="المحاسبة، من المبادئ إلى القرار" intro={`${countLabel(all.length)} في أربعة أقسام. المحاسبة سلسلة، وأسهل طريق إليها أن تعرف أين أنت في السلسلة.`} crumbs={crumbs} />
+  <div class="wrap">
+    <h2 class="sr-only">مراحل الدورة المحاسبية</h2>
+    <CyclePath />
+    {groups.map((g) => (
+      <section aria-labelledby={`g-${g.slug}`}>
+        <h2 id={`g-${g.slug}`}><a class="link" href={categoryUrl(g.slug)}>{g.label}</a></h2>
+        <p>{g.description}</p>
+        <Titles articles={g.items} numbered />
+      </section>
+    ))}
+    <div class="end"><Ask title="لا تعرف من أين تبدأ؟" text="صف لنا أين توقفت، ونقترح عليك المقال الذي تبدأ منه." /></div>
+  </div>
+</Base>
+<style>
+  section { margin-block-start: clamp(3rem, 6vw, 4.5rem); }
+  section h2 { font-size: var(--t-h2); font-weight: 400; }
+  section > p { color: var(--ink-2); margin-block: 0.3rem 1rem; max-width: var(--measure); }
+  h2 .link:hover { color: var(--accent-2); background-size: 100% 2px; }
+  .end { margin-block-start: var(--gap); }
+</style>

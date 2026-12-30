@@ -1,0 +1,25 @@
+---
+/**
+ * One post in the stream. `look` follows the post's weight on the page:
+ * lead: the opening post · wide: picture above · side: small picture beside · text: words only.
+ */
+import { articleUrl, opening, photoOf, variedDates, type Article } from '../lib/articles';
+import Meta from './Meta.astro';
+import Photo from './Photo.astro';
+interface Props { article: Article; heading?: 'h2' | 'h3'; look?: 'lead' | 'wide' | 'beside' | 'text'; category?: boolean; eager?: boolean }
+const { article: a, heading: H = 'h2', category = true, eager = false } = Astro.props;
+const photo = photoOf(a);
+const look = Astro.props.look ?? (photo ? 'beside' : 'text');
+const pictured = photo && look !== 'text';
+const words = look === 'lead' || look === 'wide' ? opening(a) : a.data.excerpt;
+const sizes = look === 'beside' ? '(max-width: 44rem) 92vw, 15rem' : '(max-width: 64rem) 92vw, 56rem';
+---
+<article class:list={['entry', look, { pictured }]}>
+  <div class="entry-text">
+    <Meta article={a} category={category} date={await variedDates()} />
+    <H><a class="link" href={articleUrl(a)}>{a.data.title}</a></H>
+    <p class="entry-words">{words}</p>
+    {(look === 'lead' || look === 'wide') && <span class="go" aria-hidden="true">تابع القراءة</span>}
+  </div>
+  {pictured && <div class="entry-art"><Photo article={a} sizes={sizes} eager={eager} /></div>}
+</article>

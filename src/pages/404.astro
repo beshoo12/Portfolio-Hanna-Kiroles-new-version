@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import Topics from '../components/Topics.astro';
+import PageHead from '../components/PageHead.astro';
+import SearchForm from '../components/SearchForm.astro';
+---
+<Base title="الصفحة غير موجودة" description="الصفحة التي طلبتها غير موجودة. ابحث في المقالات أو عد إلى الصفحة الرئيسية." noindex>
+  <PageHead slot="opening" title="هذه الصفحة غير موجودة" intro="ربما تغيّر الرابط أو كُتب بشكل غير صحيح." />
+  <div class="wrap" style="--page:52rem">
+    <div style="margin-block-end:2.5rem"><SearchForm /></div>
+    <Topics />
+  </div>
+</Base>

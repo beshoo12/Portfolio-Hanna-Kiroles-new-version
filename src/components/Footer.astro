@@ -1,0 +1,26 @@
+---
+import { categories, site, whatsapp } from '../site.config.mjs';
+import { categoryUrl } from '../lib/articles';
+import { whatsappUrl } from '../lib/whatsapp';
+import Icon from './Icon.astro';
+const sections = (['accounting-principles', 'financial-accounting', 'financial-analysis', 'cost-management', 'mathematics'] as const).map((c) => [categoryUrl(c), categories[c].label]);
+const pages = [['/blog/', 'كل المقالات'], ['/accounting/', 'المحاسبة بالترتيب'], ['/archive/', 'الأرشيف'], ['/about/', 'من نحن'], ['/contact/', 'تواصل معنا'], ['/image-credits/', 'مصادر الصور'], ['/privacy/', 'الخصوصية']];
+---
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-top">
+      <div>
+        <p class="foot-name">{site.name}</p>
+        <p class="foot-en" lang="en" dir="ltr">{site.nameEn}</p>
+        <p class="foot-about">مدونة تعليمية تبسّط المعرفة المحاسبية والرياضية، من القاعدة وسببها إلى المثال المحلول.</p>
+        <a class="foot-wa" href={whatsappUrl()} target="_blank" rel="noopener"><Icon name="whatsapp" size={24} /><span>تواصل عبر واتساب <span class="ltr">{whatsapp.display}</span></span></a>
+      </div>
+      <nav aria-labelledby="foot-a"><h2 id="foot-a">الأقسام</h2><ul class="plain">{sections.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul></nav>
+      <nav aria-labelledby="foot-b"><h2 id="foot-b">المدونة</h2><ul class="plain">{pages.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul></nav>
+    </div>
+    <div class="colophon">
+      <span>جميع الحقوق محفوظة © {new Date().getFullYear()} {site.name}</span>
+      <span lang="en" dir="ltr">Designed &amp; Developed by <a href="https://sophia-tech-group-portofolio.vercel.app/" target="_blank" rel="noopener">Sophia Tech</a></span>
+    </div>
+  </div>
+</footer>

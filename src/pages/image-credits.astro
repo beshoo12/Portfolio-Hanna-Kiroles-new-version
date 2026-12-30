@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { articleUrl, getArticles, photoOf } from '../lib/articles';
+const crumbs = [{ label: 'الرئيسية', href: '/' }, { label: 'مصادر الصور', href: '/image-credits/' }];
+const items = (await getArticles()).filter((a) => photoOf(a));
+---
+<Base title="مصادر الصور وتراخيصها" description="مصدر كل صورة منشورة في مدونة المحاسبة ببساطة، واسم صاحبها، ورخصتها، والتعديل الذي أُجري عليها." crumbs={crumbs}>
+  <PageHead slot="opening" title="مصادر الصور" intro="كل صورة فوتوغرافية أو تاريخية في المدونة منشورة برخصة تسمح بإعادة استخدامها. هذه مصادرها وأسماء أصحابها." crumbs={crumbs} />
+  <div class="wrap narrow page">
+    <p>عُدّلت الصور كلها بالطريقة نفسها: قُصّت لتناسب الصفحة، وصُغّرت، وحُوّلت إلى صيغة WebP. الصور المنشورة برخصة CC BY-SA تبقى نسختها المعدلة هنا متاحة بالرخصة نفسها. أما الرسوم التوضيحية داخل المقالات فمن إعداد المدونة.</p>
+    <ul class="credits">
+      {items.map((a) => { const p = photoOf(a)!; return (
+        <li>
+          <a href={articleUrl(a)}>{a.data.title}</a>
+          <span><a class="ltr" href={p.page} rel="noopener">{p.title}</a>، {p.creator ? <bdi>{p.creator}</bdi> : 'صاحب الصورة غير معروف'}، {p.licenseUrl ? <a class="ltr" href={p.licenseUrl} rel="license noopener">{p.license}</a> : <span class="ltr">{p.license}</span>}</span>
+        </li>
+      ); })}
+    </ul>
+    <p>إذا كنت صاحب صورة ورأيت خطأ في نسبتها فأخبرنا من <a href="/contact/">صفحة التواصل</a>، وسنصححه أو نزيل الصورة.</p>
+  </div>
+</Base>
+<style>
+  .credits { list-style: none; padding: 0; }
+  .credits li { padding-block: 0.9rem; border-block-end: 1px solid var(--line); }
+  .credits li > span { display: block; font-size: 0.9rem; color: var(--muted); overflow-wrap: anywhere; }
+</style>

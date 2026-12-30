@@ -1,0 +1,21 @@
+---
+/** The blog index and its pages. */
+import { PAGE_SIZE, site } from '../site.config.mjs';
+import { countLabel, getArticles, photoOf } from '../lib/articles';
+import Base from '../layouts/Base.astro';
+import Entry from './Entry.astro';
+import PageHead from './PageHead.astro';
+import Pagination from './Pagination.astro';
+const { page = 1 } = Astro.props;
+const all = await getArticles();
+const total = Math.ceil(all.length / PAGE_SIZE);
+const suffix = page > 1 ? `، الصفحة ${page} من ${total}` : '';
+const crumbs = [{ label: 'الرئيسية', href: '/' }, { label: 'المقالات', href: '/blog/' }];
+---
+<Base title={`مقالات المحاسبة والرياضيات${suffix}`} description={`كل مقالات «${site.name}» في المحاسبة والرياضيات والمراجعات والأدلة، من الأحدث${suffix}. شروحات بالعربية مع أمثلة محلولة.`} crumbs={crumbs} pageType="CollectionPage">
+  <PageHead slot="opening" title={page > 1 ? `المقالات، الصفحة ${page}` : 'كل المقالات'} intro={`${countLabel(all.length)}، من الأحدث. إن كنت تعرف ما تبحث عنه فالأرشيف أسرع: كل العناوين في صفحة واحدة.`} crumbs={crumbs} />
+  <div class="wrap">
+    {all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((a, i) => <Entry article={a} look={i === 0 && photoOf(a) ? 'wide' : undefined} eager={i === 0} />)}
+    <Pagination base="/blog/" page={page} total={total} />
+  </div>
+</Base>

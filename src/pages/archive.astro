@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { categories, site } from '../site.config.mjs';
+import { articleUrl, categoryUrl, countLabel, formatDate, getArticles } from '../lib/articles';
+const all = await getArticles();
+const groups = Object.entries(categories).map(([slug, c]) => ({ slug, ...c, items: all.filter((a) => a.data.category === slug) })).filter((g) => g.items.length);
+const crumbs = [{ label: 'الرئيسية', href: '/' }, { label: 'الأرشيف', href: '/archive/' }];
+---
+<Base title="أرشيف المقالات كاملًا" description={`فهرس بكل مقالات «${site.name}» في صفحة واحدة، مرتبة حسب القسم، مع بحث في العناوين وتصفية بين المحاسبة والرياضيات والمراجعات والأدلة.`} crumbs={crumbs} pageType="CollectionPage">
+  <PageHead slot="opening" title="الأرشيف" intro={`${countLabel(all.length)} في صفحة واحدة، كما في فهرس كتاب.`} crumbs={crumbs} />
+  <div class="wrap">
+    <form class="filter" role="search" aria-label="تصفية الأرشيف">
+      <label>ابحث في العناوين<input type="search" name="q" autocomplete="off" placeholder="مثال: إهلاك" /></label>
+      <label>القسم<select name="c"><option value="">كل الأقسام</option>{groups.map((g) => <option value={g.slug}>{g.label} ({g.items.length})</option>)}</select></label>
+      <p role="status" class="small">{countLabel(all.length)}</p>
+    </form>
+    {groups.map((g) => (
+      <section class="group" data-c={g.slug} aria-labelledby={`g-${g.slug}`}>
+        <div class="group-head"><h2 id={`g-${g.slug}`}><a class="link" href={categoryUrl(g.slug)}>{g.label}</a></h2><p class="small">{countLabel(g.items.length)}</p></div>
+        <ul class="titles">{g.items.map((a) => (
+          <li data-t={`${a.data.title} ${a.data.primaryKeyword} ${a.data.tags.join(' ')}`}><a href={articleUrl(a)}><span>{a.data.title}</span></a></li>
+        ))}</ul>
+      </section>
+    ))}
+    <p class="small stamp">آخر إضافة: <time datetime={all[0].data.publishedAt.toISOString().slice(0, 10)}>{formatDate(all[0].data.publishedAt)}</time></p>
+  </div>
+</Base>
+<style>
+  .filter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 18rem) auto; gap: 1rem 2rem; align-items: end; margin-block-end: 3.5rem; }
+  .filter label { display: grid; gap: 0.2rem; color: var(--muted); font-size: var(--t-sm); }
+  .filter input, .filter select { min-height: 3rem; border: 0; border-block-end: 1px solid var(--line-strong); border-radius: 0; background: none; color: var(--ink); font: 400 1.125rem / 1.6 var(--font-text); padding: 0.3rem 0; min-width: 0; width: 100%; }
+  .filter :is(input, select):focus-visible { outline-offset: 2px; }
+  .filter p { min-width: 6.5rem; padding-block-end: 0.6rem; }
+  html:not(.js) .filter { display: none; }
+  .group + .group { margin-block-start: 3.5rem; }
+  .group > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-block-end: 0.5rem; border-block-end: 1px solid var(--ink); }
+  h2 { font-size: 1.4rem; font-weight: 400; }
+  .small { color: var(--muted); }
+  .stamp { margin-block-start: 3rem; }
+  [hidden] { display: none; }
+  @media (max-width: 52rem) { .filter { grid-template-columns: 1fr; } }
+</style>
+<script>
+  import { normalize, tokens } from '../lib/normalize';
+  const form = document.querySelector<HTMLFormElement>('.filter')!;
+  const q = form.elements.namedItem('q') as HTMLInputElement, c = form.elements.namedItem('c') as HTMLSelectElement;
+  const groups = [...document.querySelectorAll<HTMLElement>('.group')].map((el) => ({ el, items: [...el.querySelectorAll<HTMLElement>('li')].map((li) => ({ li, text: normalize(li.dataset.t!) })) }));
+  const label = (n: number) => n === 0 ? 'لا مقالات بهذه الشروط' : n === 1 ? 'مقال واحد' : n === 2 ? 'مقالان' : n <= 10 ? `${n} مقالات` : `${n} مقالًا`;
+  const run = () => {
+    const words = tokens(q.value);
+    let total = 0;
+    for (const g of groups) {
+      let n = 0;
+      for (const { li, text } of g.items) { const ok = (!c.value || c.value === g.el.dataset.c) && words.every((w) => text.includes(w)); li.hidden = !ok; if (ok) n++; }
+      g.el.hidden = !n; total += n;
+    }
+    form.querySelector('[role=status]')!.textContent = label(total);
+  };
+  form.addEventListener('input', run);
+  form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
+  if (q.value || c.value) run();
+</script>

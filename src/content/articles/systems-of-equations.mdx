@@ -1,0 +1,145 @@
+---
+title: "حل معادلتين بمجهولين: التعويض والحذف والرسم"
+excerpt: "معادلة واحدة بمجهولين لها حلول لا تنتهي. الثانية هي التي تختار واحدًا منها. طريقتان للحل، والرسم ليريك ماذا يحدث، ومتى لا يوجد حل أصلًا."
+category: mathematics
+tags: ["الجبر","المعادلات","مسائل محلولة"]
+publishedAt: 2026-12-30
+updatedAt: 2026-12-30
+status: published
+order: 19
+takeaway: "كل معادلة شرط، والحل هو ما يحقق الشرطين معًا. لذلك تحقق في المعادلة التي لم تعوّض فيها، لا في التي استخرجت منها الجواب."
+seoTitle: "حل نظام معادلتين خطيتين بمجهولين بأمثلة"
+seoDescription: "كيف تحل معادلتين بمجهولين بالتعويض والحذف، ومعنى الحل بيانيًا، ومتى يكون النظام بلا حل أو بعدد لا نهائي من الحلول، مع مسألة لفظية محلولة."
+primaryKeyword: "حل معادلتين بمجهولين"
+secondaryKeywords: ["طريقة الحذف","طريقة التعويض","نظام معادلات خطية","الحل البياني"]
+related: ["linear-equations","slope-and-line-equation","word-problems"]
+---
+
+مجموع عددين 10. ما هما؟ قد يكونان 1 و9، أو 4 و6، أو 2.5 و7.5. لا جواب واحدًا. لكن إذا أضفت أن الفرق بينهما 2، لم يبق إلا 6 و4.
+
+كل معادلة شرط، والحل هو الزوج الذي يحقق الشرطين **معًا**.
+
+## الطريقة 1: التعويض
+
+مناسبة حين يكون أحد المجهولين وحده أو يسهل عزله.
+
+<Example title="مثال 1">
+
+$$
+\begin{cases} y=2x-1 \\ 3x+y=14 \end{cases}
+$$
+
+1. نضع مكان $y$ في الثانية ما تساويه: $3x+(2x-1)=14$
+2. $5x=15$، إذن $x=3$
+3. نعود إلى الأولى: $y=2(3)-1=5$
+
+الحل $(3,\,5)$. التحقق في الثانية: 9 + 5 = 14.
+
+</Example>
+
+## الطريقة 2: الحذف
+
+مناسبة حين يتساوى معاملا أحد المجهولين أو يمكن مساواتهما بالضرب.
+
+<Example title="مثال 2">
+
+$$
+\begin{cases} 2x+3y=16 \\ 5x-2y=2 \end{cases}
+$$
+
+1. نريد حذف $y$. نضرب الأولى في 2 والثانية في 3:
+
+$$
+\begin{cases} 4x+6y=32 \\ 15x-6y=6 \end{cases}
+$$
+
+2. نجمع: $19x=38$، إذن $x=2$
+3. في الأولى الأصلية: $4+3y=16$، إذن $y=4$
+
+التحقق في الثانية: 10 − 8 = 2.
+
+</Example>
+
+<Note type="tip" title="تجمع أم تطرح؟">
+
+إذا كانت إشارتا الحد المراد حذفه مختلفتين فاجمع، وإن تشابهتا فاطرح. وعند الطرح اطرح **كل** حدود المعادلة، بما فيها الطرف الآخر.
+
+</Note>
+
+## ماذا يحدث على الرسم؟
+
+كل معادلة خطية بمجهولين هي مستقيم، وكل نقطة عليه حل لها. فحل النظام هو نقطة تقاطع المستقيمين. وهذا رسم المثال الأول:
+
+<Figure caption="المستقيمان يلتقيان في نقطة واحدة هي (3، 5)، وهي الحل الذي وجدناه بالتعويض.">
+
+<svg viewBox="0 0 640 345" role="img" aria-label="مستقيمان على محورين يتقاطعان عند النقطة 3 و5"><path d="M60 300H610M140 15V320" stroke="#202435" stroke-width="2.5" fill="none"/><path d="M210 294V306" stroke="#202435" stroke-width="2" fill="none"/><text x="210" y="330" text-anchor="middle" font-size="18" fill="#5b5d6c">1</text><path d="M280 294V306" stroke="#202435" stroke-width="2" fill="none"/><text x="280" y="330" text-anchor="middle" font-size="18" fill="#5b5d6c">2</text><path d="M350 294V306" stroke="#202435" stroke-width="2" fill="none"/><text x="350" y="330" text-anchor="middle" font-size="18" fill="#5b5d6c">3</text><path d="M420 294V306" stroke="#202435" stroke-width="2" fill="none"/><text x="420" y="330" text-anchor="middle" font-size="18" fill="#5b5d6c">4</text><path d="M490 294V306" stroke="#202435" stroke-width="2" fill="none"/><text x="490" y="330" text-anchor="middle" font-size="18" fill="#5b5d6c">5</text><path d="M560 294V306" stroke="#202435" stroke-width="2" fill="none"/><text x="560" y="330" text-anchor="middle" font-size="18" fill="#5b5d6c">6</text><path d="M134 205H146" stroke="#202435" stroke-width="2" fill="none"/><text x="112" y="211" text-anchor="middle" font-size="18" fill="#5b5d6c">5</text><path d="M134 110H146" stroke="#202435" stroke-width="2" fill="none"/><text x="112" y="116" text-anchor="middle" font-size="18" fill="#5b5d6c">10</text><path d="M134 34H146" stroke="#202435" stroke-width="2" fill="none"/><text x="112" y="40" text-anchor="middle" font-size="18" fill="#5b5d6c">14</text><path d="M140 319L595.0 72" stroke="#294653" stroke-width="5" fill="none"/><path d="M140 34L476.0 307.6" stroke="#49304f" stroke-width="5" fill="none"/><path d="M350 205V300M350 205H140" stroke="#b8683f" stroke-width="2.5" fill="none" stroke-dasharray="7 6"/><circle cx="350" cy="205" r="9" fill="#b8683f"/><text direction="ltr" x="412" y="213" text-anchor="middle" font-size="22" fill="#97502c" font-weight="600">(3, 5)</text><text x="500" y="70" text-anchor="middle" font-size="20" fill="#294653" font-weight="600">y = 2x − 1</text><text x="285" y="72" text-anchor="middle" font-size="20" fill="#49304f" font-weight="600">3x + y = 14</text></svg>
+
+</Figure>
+
+ومن هنا ثلاث حالات لا غير:
+
+| المستقيمان | عدد الحلول | ماذا ترى أثناء الحل؟ |
+|---|---|---|
+| متقاطعان | حل واحد | قيمة لكل مجهول |
+| متوازيان | لا حل | عبارة خاطئة مثل $0=5$ |
+| متطابقان | عدد لا نهائي | عبارة صحيحة دائمًا مثل $0=0$ |
+
+مثلًا $x+y=4$ و $2x+2y=10$: نقسم الثانية على 2 فتصبح $x+y=5$. لا يمكن أن يكون المجموع 4 و5 معًا، فلا حل.
+
+## مسألة لفظية
+
+<Example title="مثال 3: تذاكر">
+
+بيعت 120 تذكرة لفعالية، ثمن تذكرة الكبير 3 دنانير والصغير 1.5 دينار، والإيراد 285 دينارًا. كم تذكرة من كل نوع؟
+
+لتكن $a$ تذاكر الكبار و $c$ تذاكر الصغار.
+
+$$
+\begin{cases} a+c=120 \\ 3a+1.5c=285 \end{cases}
+$$
+
+من الأولى $c=120-a$. نعوّض: $3a+180-1.5a=285$، إذن $1.5a=105$ و $a=70$ و $c=50$.
+
+التحقق: 70 × 3 + 50 × 1.5 = 210 + 75 = 285 دينارًا.
+
+</Example>
+
+المعادلة الأولى **عدد**، والثانية **مال**. فصل النوعين هو سر أغلب المسائل من هذا الشكل، كما في [خطوات حل المسائل اللفظية](/blog/word-problems/).
+
+## تدرّب بنفسك
+
+<Exercise n={1}>
+
+حل: $x+y=9$ و $x-y=5$
+
+<Solution>
+
+بالجمع $2x=14$، إذن $x=7$ و $y=2$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise n={2}>
+
+حل: $3x+2y=7$ و $x-y=4$
+
+<Solution>
+
+$x=y+4$، فتصبح $3y+12+2y=7$، إذن $y=-1$ و $x=3$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise n={3}>
+
+ثمن 3 دفاتر وقلمين 4.5 دينار، وثمن دفتر وقلم 1.75 دينار. كم ثمن كل منهما؟
+
+<Solution>
+
+نضاعف الثانية: دفتران وقلمان بـ 3.5 دينار. نطرح من الأولى: الدفتر بدينار، والقلم 0.75 دينار.
+
+</Solution>
+
+</Exercise>

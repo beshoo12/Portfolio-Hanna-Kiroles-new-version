@@ -1,0 +1,7 @@
+---
+import { articleUrl, type Article } from '../lib/articles';
+interface Props { articles: Article[]; numbered?: boolean }
+const { articles, numbered = false } = Astro.props;
+const List = numbered ? 'ol' : 'ul';
+---
+<List class:list={['titles', { numbered }]}>{articles.map((a) => <li><a href={articleUrl(a)}><span>{a.data.title}</span></a></li>)}</List>

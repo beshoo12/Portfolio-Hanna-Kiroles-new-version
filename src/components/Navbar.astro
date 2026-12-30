@@ -1,0 +1,57 @@
+---
+/**
+ * Moving around the site: the seven main links, search and WhatsApp. Discovering content is the sidebar's job, so nothing here is repeated there.
+ * Under 64rem the links fold into a panel that opens under the bar.
+ */
+import { categories, nav, site } from '../site.config.mjs';
+import { whatsappUrl } from '../lib/whatsapp';
+import type { Article, CategorySlug } from '../lib/articles';
+import Icon from './Icon.astro';
+interface Props { article?: Article }
+const { article } = Astro.props;
+const path = Astro.url.pathname;
+const category = (article?.data.category ?? path.match(/^\/category\/([^/]+)/)?.[1]) as CategorySlug | undefined;
+// An article or a section lights the main link it belongs to.
+const parent = category && ({ accounting: '/accounting/', mathematics: '/category/mathematics/', general: '/category/guides/' } as Record<string, string>)[categories[category].field];
+const state = (href: string) => {
+  if (href === path) return 'page';
+  if (parent) return href === parent ? 'true' : undefined;
+  return href === '/blog/' && /^\/(blog|archive|tag)\//.test(path) ? 'true' : undefined;
+};
+---
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="/" aria-label={`${site.name}، ${site.nameEn}، الصفحة الرئيسية`}>{site.name}<small lang="en">{site.nameEn}</small></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-opens="nav"><Icon name="menu" size={24} /><Icon name="close" size={24} /><span>القائمة</span></button>
+    <nav class="main-nav" id="main-nav" aria-label="القائمة الرئيسية">
+      <ul class="plain">
+        {nav.map((n) => <li><a href={n.href} aria-current={state(n.href)}>{n.label}</a></li>)}
+        <li class="nav-contact"><a href={whatsappUrl(article ?? category)} target="_blank" rel="noopener"><Icon name="whatsapp" size={19} />تواصل معنا<span class="sr-only"> عبر واتساب</span></a></li>
+      </ul>
+    </nav>
+    <a class="nav-search" href="/search/" aria-label="ابحث في المقالات" aria-current={state('/search/')}><Icon name="search" size={22} /></a>
+  </div>
+</header>
+<script>
+  // One controller for the two panels of small screens: the main menu (top) and the sections (bottom bar). Only one is open at a time.
+  const root = document.documentElement;
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-opens]')];
+  let open: HTMLButtonElement | null = null;
+  const show = (btn: HTMLButtonElement | null) => {
+    open = btn;
+    for (const b of buttons) {
+      b.setAttribute('aria-expanded', String(b === btn));
+      root.classList.toggle(`${b.dataset.opens}-open`, b === btn);
+    }
+    // Behind an open panel the page must not take focus.
+    document.querySelectorAll('.column, .hero, .foot, .skip').forEach((el) => el.toggleAttribute('inert', !!btn));
+  };
+  for (const b of buttons) b.addEventListener('click', () => show(open === b ? null : b));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { const b = open; show(null); b.focus(); } });
+  document.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    if (open && !open.contains(t) && !document.getElementById(open.getAttribute('aria-controls')!)!.contains(t) && !buttons.some((b) => b.contains(t))) show(null);
+  });
+  matchMedia('(min-width: 64rem)').addEventListener('change', () => show(null));
+  addEventListener('pageshow', (e) => { if (e.persisted) show(null); });
+</script>
