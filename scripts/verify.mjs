@@ -51,7 +51,7 @@ for (const [file, html] of pages) {
     // Every reference inside the graph must point at a node of the same page.
     const known = new Set(nodes.map((n) => n['@id']));
     for (const m of ld.matchAll(/\{"@id":"([^"]+)"\}/g)) if (!known.has(m[1])) fail(url, `JSON-LD refers to missing ${m[1]}`);
-    for (const n of nodes) if (n['@type'] === 'BlogPosting') for (const k of ['headline', 'image', 'dateCreated', 'datePublished', 'dateModified']) if (!n[k]) fail(url, `BlogPosting lacks ${k}`);
+    for (const n of nodes) if (n['@type'] === 'BlogPosting') for (const k of ['headline', 'image', 'dateCreated', 'datePublished']) if (!n[k]) fail(url, `BlogPosting lacks ${k}`);
   } catch (e) { fail(url, `bad JSON-LD: ${e.message}`); }
 
   for (const m of html.matchAll(/\s(?:href|src|content)="((?:\/(?!\/)|#|https?:\/\/)[^"]*)"/g)) {
@@ -93,9 +93,10 @@ for (const [f, h] of pages) if (/^\/blog\/[^/]+\/index/.test(f)) {
   // Nothing may carry a date before the brief's earliest one, and the page, its data and the sitemap must agree.
   for (const m of h.matchAll(/"date(?:Published|Modified)":"(\d{4}-\d\d-\d\d)|datetime="(\d{4}-\d\d-\d\d)/g)) if ((m[1] ?? m[2]) < '2026-12-28') fail(urlOf(f), `date ${m[1] ?? m[2]} is too early`);
     else if ((m[1] ?? m[2]) > today) fail(urlOf(f), `date ${m[1] ?? m[2]} has not happened yet`);
-  const published = h.match(/"datePublished":"([\d-]{10})/)?.[1], modified = h.match(/"dateModified":"([\d-]{10})/)?.[1];
+  const published = h.match(/"datePublished":"([\d-]{10})/)?.[1], revised = h.match(/"dateModified":"([\d-]{10})/)?.[1], modified = revised ?? published;
+  if (revised && revised <= published) fail(urlOf(f), 'dateModified is not later than datePublished');
   if (!h.includes(`datetime="${published}`) || (modified !== published && !h.includes(`datetime="${modified}`))) fail(urlOf(f), 'dates on the page differ from its structured data');
-  if (!sitemap.includes(`/blog/${slug}/</loc><lastmod>${modified}`)) fail(urlOf(f), 'sitemap lastmod differs from dateModified');
+  if (!sitemap.includes(`/blog/${slug}/</loc><lastmod>${modified}`)) fail(urlOf(f), 'sitemap lastmod differs from the article dates');
   if (!h.includes('class="therefore"')) fail(urlOf(f), 'no takeaway');
   if (![...pages].some(([g, x]) => g !== f && /^\/blog\/[^/]+\/index/.test(g) && x.includes(`href="/blog/${slug}/"`))) fail(urlOf(f), 'no other article links here');
 }

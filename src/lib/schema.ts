@@ -52,7 +52,8 @@ export const blogPosting = (a: Article) => ({
   image: [{ '@type': 'ImageObject', url: abs(ogUrl(a)), width: 1200, height: 630 }, ...(photoOf(a) ? [photoObject(a)] : [])],
   dateCreated: moment(datesOf(a).added),
   datePublished: moment(datesOf(a).published),
-  dateModified: moment(datesOf(a).modified),
+  // Stated only after a real revision; a date equal to the publication date would say nothing.
+  ...(datesOf(a).modified > datesOf(a).published && { dateModified: moment(datesOf(a).modified) }),
   author: byPublisher,
   publisher: { '@id': publisherId },
   isPartOf: { '@id': blogId },

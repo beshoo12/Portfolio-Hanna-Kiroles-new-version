@@ -14,7 +14,7 @@ const total = Math.ceil(articles.length / PAGE_SIZE);
 const suffix = page > 1 ? `، الصفحة ${page} من ${total}` : '';
 const crumbs = [{ label: 'الرئيسية', href: '/' }, ...(c.field === 'accounting' ? [{ label: 'المحاسبة', href: '/accounting/' }] : []), { label: c.label, href: categoryUrl(category) }];
 ---
-<Base title={`${page > 1 ? c.label : c.title}${suffix}`} description={`${c.description}${suffix}`} crumbs={crumbs} pageType="CollectionPage">
+<Base title={`${page > 1 ? c.label : c.title}${suffix}`} description={page > 1 ? `${c.description.replace(/\.$/, '')}${suffix}.` : c.description} crumbs={crumbs} pageType="CollectionPage">
   <PageHead slot="opening" title={`${c.title}${page > 1 ? `، الصفحة ${page}` : ''}`} intro={c.description} crumbs={crumbs} />
   <div class="wrap">
     {articles.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((a, i) => <Entry article={a} category={false} look={i === 0 && photoOf(a) ? 'wide' : undefined} eager={i === 0} />)}

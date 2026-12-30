@@ -64,7 +64,7 @@ const jsonLd = graph(publisher, website, blog, webPage(pageType, Astro.url.pathn
     <meta property="og:image:alt" content={Astro.props.title} />
     <meta name="twitter:card" content="summary_large_image" />
     {article && <meta property="article:published_time" content={moment(article.published)} />}
-    {article && <meta property="article:modified_time" content={moment(article.modified)} />}
+    {article && article.modified > article.published && <meta property="article:modified_time" content={moment(article.modified)} />}
     {article && <meta property="article:section" content={article.section} />}
     {article?.tags.map((t) => <meta property="article:tag" content={t} />)}
     {googleVerification && <meta name="google-site-verification" content={googleVerification} />}
