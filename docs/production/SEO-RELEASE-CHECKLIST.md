@@ -23,7 +23,7 @@ Release of 31 December 2026. `npm run build && npm run verify` repeats most chec
 - An address without the slash redirects to the one with it (`trailingSlash` in `vercel.json`).
 - Query strings do not create pages: the canonical has none. `/search/` is `noindex`.
 - Pages 2 and up of a list are their own canonical, so articles stay reachable by crawling.
-- Old addresses `/index.html`, `/articles.html` and `/articles` redirect permanently. Fragments such as `/articles.html#article-3` cannot be redirected one by one; they arrive at `/blog/`.
+- Old addresses `/index.html`, `/articles.html` and `/articles` redirect permanently. Vercel adds the trailing slash before it applies `redirects`, so a `source` there must end with one. Fragments such as `/articles.html#article-3` cannot be redirected one by one; they arrive at `/blog/`.
 
 ## Indexability
 
